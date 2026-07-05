@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image'; // Tambahkan ini
 import { usePathname } from 'next/navigation';
 import { ShoppingCart, Plus, Minus, X, BarChart3, Maximize2, Eye } from 'lucide-react';
 import { useComparison } from '@/contexts/ComparisonContext';
@@ -21,14 +22,12 @@ function ComparisonCart({
 }: ComparisonCartProps = {}) {
   const { comparison, removeItem, clearComparison, isHydrated } = useComparison();
   const [showCart, setShowCart] = useState(!isMinimized);
-  const [isDragging, setIsDragging] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
     if (!isHydrated) return;
     
-    // Check if mobile
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
@@ -39,14 +38,12 @@ function ComparisonCart({
     return () => window.removeEventListener('resize', checkMobile);
   }, [isHydrated]);
   
-  // Auto-minimize on product detail pages for better UX
   useEffect(() => {
     if (pathname.startsWith('/products/')) {
       setShowCart(false);
     }
   }, [pathname]);
   
-  // Keyboard accessibility
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && showCart) {
@@ -58,9 +55,7 @@ function ComparisonCart({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [showCart]);
 
-  // Render skeleton until client-side hydration is complete
   if (!isHydrated) {
-    // Don't show skeleton if there are no items or on compare page
     if (comparison.items.length === 0 || pathname === '/compare') {
       return null;
     }
@@ -81,9 +76,7 @@ function ComparisonCart({
 
   const isOnComparePage = pathname === '/compare';
   
-  // Don't show cart on compare page to avoid redundancy
   if (isOnComparePage) return null;
-
   if (comparison.items.length === 0) return null;
 
   const selectedProductsData = comparison.items
@@ -92,9 +85,7 @@ function ComparisonCart({
 
   return (
     <div 
-      className={`comparison-cart ${position} ${isMobile ? 'mobile' : 'desktop'} ${
-        isDragging ? 'dragging' : ''
-      }`}
+      className={`comparison-cart ${position} ${isMobile ? 'mobile' : 'desktop'}`}
       role="complementary"
       aria-label="Product comparison cart"
     >
@@ -147,9 +138,11 @@ function ComparisonCart({
               selectedProductsData.map(product => (
                 <div key={product.id} className="cart-product">
                   <div className="cart-product-image">
-                    <img 
+                    <Image 
                       src={product.image} 
                       alt={product.fullName}
+                      width={50}
+                      height={50}
                       className="cart-product-thumb"
                     />
                   </div>
@@ -223,7 +216,6 @@ function ComparisonCart({
   );
 }
 
-// Enhanced hook for cart state management
 export function useComparisonCartState() {
   const { comparison } = useComparison();
   const pathname = usePathname();
